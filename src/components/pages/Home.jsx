@@ -1,30 +1,36 @@
-import React from 'react';
-import InfoCard from '../molecules/InfoCard'; 
-import ExperienceList from '../organisms/ExperienceList';
-import EducationSection from '../organisms/EducationSection';
+import InfoCard from '../molecules/InfoCard';
 import ProjectsGrid from '../organisms/ProjectsGrid';
+import SkillsSection from '../organisms/SkillsSection';
+import EducationSection from '../organisms/EducationSection';
+import ExperienceList from '../organisms/ExperienceList';
 import ContactForm from '../organisms/ContactForm';
 import Footer from '../organisms/Footer';
-import miFoto from '../../assets/mifoto.jpeg'; 
+import miFoto from '../../assets/mifoto.jpeg';
+import { profileData } from '../../data/portfolioData';
 
 const Home = () => {
   return (
     <>
-      <div className="text-center mb-5">
-        <h1 className="display-4 fw-bold text-white mb-3">Mi Portafolio</h1>
-      </div>
-      
-      <InfoCard 
-        imageSrc={miFoto} 
+      <InfoCard
+        imageSrc={miFoto}
         imageRounded={true}
-        title="Joaquín Vicente Jerez Flores"
-        subtitle="Desarrollador de Software"
-        description="Soy un Analista Programador en formación, apasionado por el desarrollo web y la arquitectura de microservicios. Me enfoco en escribir código limpio y estructurado, y busco constantemente aprender nuevas tecnologías para resolver problemas complejos de manera eficiente."
+        title={profileData.name}
+        subtitle={profileData.role}
+        location={profileData.location}
+        availability={profileData.availability}
+        description={profileData.bio}
+        email={profileData.email}
+        phone={profileData.phone}
+        phoneHref={profileData.phoneHref}
+        cvUrl={profileData.cvUrl}
+        github={profileData.github}
+        linkedin={profileData.linkedin}
       />
-      
-      <ExperienceList />
-      <EducationSection />
+
       <ProjectsGrid />
+      <SkillsSection />
+      <EducationSection />
+      <ExperienceList />
       <ContactForm />
       <Footer />
     </>

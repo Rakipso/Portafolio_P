@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Button from '../atoms/Button';
+import SectionTitle from '../atoms/SectionTitle';
+import { profileData } from '../../data/portfolioData';
 
 const ContactForm = () => {
   // Estado para almacenar los valores de los inputs
@@ -11,7 +13,7 @@ const ContactForm = () => {
 
   // Estado para manejar los errores de validación
   const [errors, setErrors] = useState({});
-  
+
   // Estado para el mensaje de éxito post-envío
   const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -45,7 +47,7 @@ const ContactForm = () => {
   const validateForm = () => {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = 'El nombre es obligatorio.';
-    
+
     // Regex básico para validar el formato de correo electrónico
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email.trim()) {
@@ -53,7 +55,7 @@ const ContactForm = () => {
     } else if (!emailRegex.test(formData.email)) {
       newErrors.email = 'Ingresa un correo electrónico válido.';
     }
-    
+
     if (!formData.message.trim()) newErrors.message = 'El mensaje no puede estar vacío.';
 
     return newErrors;
@@ -61,14 +63,14 @@ const ContactForm = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault(); // Evitamos que la página se recargue
-    
+
     const formErrors = validateForm();
-    
+
     if (Object.keys(formErrors).length > 0) {
       // Si hay errores, actualizamos el estado para mostrarlos en la UI
       setErrors(formErrors);
     } else {
-      // Flujo de éxito (aquí iría el llamado a tu API si tuvieras una)
+      // Flujo de éxito
       console.log('Datos enviados:', formData);
       setErrors({});
       setIsSubmitted(true);
@@ -78,66 +80,118 @@ const ContactForm = () => {
   };
 
   return (
-    <div className="card p-4 shadow-sm border-0">
-      <h3 className="mb-4">Ponte en contacto</h3>
-      
-      {isSubmitted && (
-        <div className="alert alert-success" role="alert">
-          ¡Gracias por tu mensaje! Me pondré en contacto contigo a la brevedad.
-        </div>
-      )}
+    <section id="contacto" className="mb-5 text-start">
+      <SectionTitle text="Contacto y CV" />
+      <div className="row g-4">
+        <div className="col-12 col-lg-5">
+          <div className="card h-100 p-4 shadow-sm border-0 d-flex flex-column">
+            <h3 className="h5 text-white fw-bold mb-3">Contacto Directo</h3>
+            <p className="small text-light opacity-75 mb-4">
+              Disponible para Práctica Profesional en desarrollo Backend, Fullstack y Móvil.
+            </p>
 
-      <form onSubmit={handleSubmit} noValidate>
-        {/* Campo Nombre */}
-        <div className="mb-3">
-          <label htmlFor="name" className="form-label">Nombre</label>
-          <input
-            type="text"
-            className={`form-control ${errors.name ? 'is-invalid' : ''}`}
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="Ej. Juan Pérez"
-          />
-          {errors.name && <div className="invalid-feedback">{errors.name}</div>}
-        </div>
+            <ul className="list-unstyled d-flex flex-column gap-3 small mb-4">
+              <li>
+                <span className="d-block text-secondary">Correo electrónico</span>
+                <a
+                  href={`mailto:${profileData.email}`}
+                  className="link-info text-decoration-none fw-semibold text-break"
+                >
+                  {profileData.email}
+                </a>
+              </li>
+              <li>
+                <span className="d-block text-secondary">Teléfono</span>
+                <a
+                  href={profileData.phoneHref}
+                  className="link-light text-decoration-none fw-semibold"
+                >
+                  {profileData.phone}
+                </a>
+              </li>
+              <li>
+                <span className="d-block text-secondary">Ubicación</span>
+                <span className="text-light">{profileData.location}</span>
+              </li>
+            </ul>
 
-        {/* Campo Correo Electrónico */}
-        <div className="mb-3">
-          <label htmlFor="email" className="form-label">Correo Electrónico</label>
-          <input
-            type="email"
-            className={`form-control ${errors.email ? 'is-invalid' : ''}`}
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="tu@correo.com"
-          />
-          {errors.email && <div className="invalid-feedback">{errors.email}</div>}
-        </div>
-
-        {/* Campo Mensaje */}
-        <div className="mb-4">
-          <label htmlFor="message" className="form-label">Mensaje</label>
-          <textarea
-            className={`form-control ${errors.message ? 'is-invalid' : ''}`}
-            id="message"
-            name="message"
-            rows="4"
-            value={formData.message}
-            onChange={handleChange}
-            placeholder="Escribe tu mensaje aquí..."
-          ></textarea>
-          {errors.message && <div className="invalid-feedback">{errors.message}</div>}
+            <div className="mt-auto">
+              <Button
+                href={profileData.cvUrl}
+                download="cv_practica_ti_joaquin_jerez.pdf"
+                variant="outline-info"
+                isFullWidth={true}
+              >
+                Descargar CV (PDF)
+              </Button>
+            </div>
+          </div>
         </div>
 
-        <Button type="submit" variant="primary" isFullWidth={true}>
-          Enviar Mensaje
-          </Button>
-      </form>
-    </div>
+        <div className="col-12 col-lg-7">
+          <div className="card h-100 p-4 shadow-sm border-0">
+            <h3 className="h5 text-white fw-bold mb-4">Ponte en contacto</h3>
+
+            {isSubmitted && (
+              <div className="alert alert-success" role="alert">
+                ¡Gracias por tu mensaje! Me pondré en contacto contigo a la brevedad.
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate>
+              {/* Campo Nombre */}
+              <div className="mb-3">
+                <label htmlFor="name" className="form-label">Nombre</label>
+                <input
+                  type="text"
+                  className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Ej. Juan Pérez"
+                />
+                {errors.name && <div className="invalid-feedback">{errors.name}</div>}
+              </div>
+
+              {/* Campo Correo Electrónico */}
+              <div className="mb-3">
+                <label htmlFor="email" className="form-label">Correo Electrónico</label>
+                <input
+                  type="email"
+                  className={`form-control ${errors.email ? 'is-invalid' : ''}`}
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="tu@correo.com"
+                />
+                {errors.email && <div className="invalid-feedback">{errors.email}</div>}
+              </div>
+
+              {/* Campo Mensaje */}
+              <div className="mb-4">
+                <label htmlFor="message" className="form-label">Mensaje</label>
+                <textarea
+                  className={`form-control ${errors.message ? 'is-invalid' : ''}`}
+                  id="message"
+                  name="message"
+                  rows="4"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Escribe tu mensaje aquí..."
+                ></textarea>
+                {errors.message && <div className="invalid-feedback">{errors.message}</div>}
+              </div>
+
+              <Button type="submit" variant="primary" isFullWidth={true}>
+                Enviar Mensaje
+              </Button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 };
 
