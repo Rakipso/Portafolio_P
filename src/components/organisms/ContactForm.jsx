@@ -3,6 +3,9 @@ import Button from '../atoms/Button';
 import SectionTitle from '../atoms/SectionTitle';
 import { profileData } from '../../data/portfolioData';
 
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = 'b842d497-0cdf-47b8-96db-ac94a1a0fe21';
+
 const ContactForm = () => {
   // Estado para almacenar los valores de los inputs
   const [formData, setFormData] = useState({
@@ -14,8 +17,10 @@ const ContactForm = () => {
   // Estado para manejar los errores de validación
   const [errors, setErrors] = useState({});
 
-  // Estado para el mensaje de éxito post-envío
+  // Estados para envío asíncrono, confirmación y error de conexión
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   // Hook useEffect: Se ejecuta cuando isSubmitted cambia.
   // Limpia el mensaje de éxito después de 5 segundos.
@@ -41,6 +46,9 @@ const ContactForm = () => {
     if (errors[name]) {
       setErrors((prevErrors) => ({ ...prevErrors, [name]: null }));
     }
+    if (submitError) {
+      setSubmitError('');
+    }
   };
 
   // Lógica de validación del lado del cliente
@@ -61,21 +69,53 @@ const ContactForm = () => {
     return newErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault(); // Evitamos que la página se recargue
+    if (isSubmitting) return;
 
     const formErrors = validateForm();
 
     if (Object.keys(formErrors).length > 0) {
-      // Si hay errores, actualizamos el estado para mostrarlos en la UI
       setErrors(formErrors);
-    } else {
-      // Flujo de éxito
-      console.log('Datos enviados:', formData);
-      setErrors({});
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitted(false);
+    setSubmitError('');
+    setIsSubmitting(true);
+
+    try {
+      const trimmedName = formData.name.trim();
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `Nuevo contacto desde Portafolio TI - ${trimmedName}`,
+          name: trimmedName,
+          email: formData.email.trim(),
+          message: formData.message.trim()
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'No se pudo completar el envío.');
+      }
+
       setIsSubmitted(true);
-      // Reiniciamos el formulario
       setFormData({ name: '', email: '', message: '' });
+    } catch {
+      setSubmitError(
+        'No se pudo enviar tu mensaje por un problema de conexión. Puedes intentarlo nuevamente o escribirme directamente a:'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -138,6 +178,18 @@ const ContactForm = () => {
               </div>
             )}
 
+            {submitError && (
+              <div className="alert alert-danger" role="alert">
+                <p className="mb-1">{submitError}</p>
+                <a
+                  href={`mailto:${profileData.email}`}
+                  className="alert-link text-break"
+                >
+                  {profileData.email}
+                </a>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} noValidate>
               {/* Campo Nombre */}
               <div className="mb-3">
@@ -150,6 +202,7 @@ const ContactForm = () => {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Ej. Juan Pérez"
+                  disabled={isSubmitting}
                 />
                 {errors.name && <div className="invalid-feedback">{errors.name}</div>}
               </div>
@@ -165,6 +218,7 @@ const ContactForm = () => {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="tu@correo.com"
+                  disabled={isSubmitting}
                 />
                 {errors.email && <div className="invalid-feedback">{errors.email}</div>}
               </div>
@@ -180,12 +234,13 @@ const ContactForm = () => {
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="Escribe tu mensaje aquí..."
+                  disabled={isSubmitting}
                 ></textarea>
                 {errors.message && <div className="invalid-feedback">{errors.message}</div>}
               </div>
 
-              <Button type="submit" variant="primary" isFullWidth={true}>
-                Enviar Mensaje
+              <Button type="submit" variant="primary" isFullWidth={true} disabled={isSubmitting}>
+                {isSubmitting ? 'Enviando...' : 'Enviar Mensaje'}
               </Button>
             </form>
           </div>

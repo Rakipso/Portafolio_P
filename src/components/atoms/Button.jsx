@@ -3,6 +3,7 @@ const Button = ({
   type = 'button',
   variant = 'primary',
   isFullWidth = false,
+  disabled = false,
   href,
   download,
   target,
@@ -30,7 +31,7 @@ const Button = ({
 
   // Si no, renderiza un botón normal
   return (
-    <button type={type} className={btnClass}>
+    <button type={type} className={btnClass} disabled={disabled}>
       {children}
     </button>
   );
